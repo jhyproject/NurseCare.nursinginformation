@@ -1,568 +1,1080 @@
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NURSECARE</title>
-<style>
-:root{--navy:#17324d;--blue:#247ba0;--bg:#f3f6fa;--green:#198754;--red:#dc3545;--line:#dce3ea}
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:var(--bg);color:#263238}
-button{cursor:pointer;border:0;border-radius:7px;padding:10px 14px;color:white;background:var(--blue);font-weight:bold}
-input,select,textarea{width:100%;padding:10px;margin:6px 0 13px;border:1px solid #cbd5e1;border-radius:7px}
-textarea{min-height:70px}
-label{font-size:13px;font-weight:bold}
-header{background:var(--navy);color:white;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
-header h2{margin:0}
-.login-container{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-.login-box{background:white;padding:28px;border-radius:14px;width:100%;max-width:420px;box-shadow:0 5px 25px #0001}
-.login-box h1,.login-box p{text-align:center}
-.login-box h1{color:var(--navy)}
-#app{display:none}
-.container{display:flex;min-height:calc(100vh - 70px)}
-.sidebar{width:240px;background:white;padding:14px;border-right:1px solid var(--line);flex-shrink:0}
-.sidebar button{display:block;width:100%;margin:4px 0;text-align:left;background:transparent;color:var(--navy)}
-.sidebar button.active,.sidebar button:hover{background:#e8f2f7}
-main{flex:1;padding:22px;min-width:0}
-.section{display:none}
-.section.active{display:block}
-.panel,.card{background:white;padding:18px;border-radius:10px;margin-bottom:17px;box-shadow:0 2px 8px #0001}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px;margin:18px 0}
-.card h3{font-size:13px;color:#64748b;margin:0}
-.card strong{display:block;font-size:27px;color:var(--navy);margin-top:10px}
-.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:700px}
-th,td{padding:10px;border:1px solid var(--line);font-size:13px;text-align:left;vertical-align:top}
-th{background:#edf3f8}
-.btn-danger{background:var(--red)}
-.btn-success{background:var(--green)}
-.btn-secondary{background:#64748b}
-.status{display:inline-block;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:bold}
-.available{background:#dcfce7;color:#166534}
-.occupied{background:#fee2e2;color:#991b1b}
-.cleaning{background:#fef3c7;color:#92400e}
-.unavailable{background:#e2e8f0;color:#475569}
-.bed-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-.room-card{background:white;border:1px solid var(--line);border-radius:10px;padding:14px}
-.bed-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px;border-bottom:1px solid #eee;font-size:13px}
-.actions{display:flex;gap:5px;flex-wrap:wrap}
-.actions button{font-size:12px;padding:7px}
-.bar-row{display:grid;grid-template-columns:130px 1fr 35px;gap:10px;align-items:center;margin:13px 0;font-size:13px}
-.bar-track{height:13px;background:#e8edf2;border-radius:20px;overflow:hidden}
-.bar-fill{height:100%;background:#247ba0}
-.notice{background:#fff7df;color:#805b12;padding:12px;border-radius:8px;font-size:13px}
-.empty{padding:14px;color:#64748b}
-#pesanLogin{color:var(--red);font-size:13px}
-@media(max-width:760px){
-.container{display:block}
-.sidebar{width:100%;display:grid;grid-template-columns:repeat(2,1fr)}
-.sidebar button{font-size:12px;padding:9px}
-main{padding:14px}
-}
-@media print{
-header,.sidebar,.no-print,button{display:none!important}
-.container{display:block}
-main{padding:0}
-.section{display:none!important}
-#laporan{display:block!important}
-}
-</style>
-</head>
-<body>
-
-<div id="loginPage" class="login-container">
-<div class="login-box">
-<h1>NURSECARE</h1>
-<p>Sistem Informasi Pelayanan Kesehatan</p>
-
-<div id="setupBox">
-<h3>Buat Akun Administrator</h3>
-<form id="setupForm">
-<label>Username</label>
-<input id="newUsername" required minlength="4">
-<label>Password</label>
-<input id="newPassword" type="password" required minlength="8">
-<label>Konfirmasi Password</label>
-<input id="confirmPassword" type="password" required minlength="8">
-<button style="width:100%">Buat Akun</button>
-</form>
-</div>
-
-<div id="loginBox" style="display:none">
-<form id="loginForm">
-<label>Username</label>
-<input id="username" required autocomplete="username">
-<label>Password</label>
-<input id="password" type="password" required autocomplete="current-password">
-<button style="width:100%">LOGIN</button>
-</form>
-</div>
-<div id="pesanLogin"></div>
-</div>
-</div>
-
-<div id="app">
-<header>
-<div>
-<h2>NURSECARE</h2>
-<small>Sistem Informasi Pelayanan Kesehatan</small>
-</div>
-<div>
-<span>● Data lokal perangkat</span>
-<button class="btn-danger" onclick="logout()">Logout</button>
-</div>
-</header>
-
-<div class="container">
-<nav class="sidebar">
-<button class="active" onclick="showPage('dashboard',this)">🏠 Dashboard</button>
-<button onclick="showPage('pasien',this)">👤 Data Pasien</button>
-<button onclick="showPage('jalan',this)">🏥 Rawat Jalan</button>
-<button onclick="showPage('inap',this)">🛏️ Rawat Inap</button>
-<button onclick="showPage('bed',this)">🛌 Manajemen Bed</button>
-<button onclick="showPage('riwayat',this)">📋 Riwayat Kunjungan</button>
-<button onclick="showPage('pindah',this)">🔄 Transfer Pasien</button>
-<button onclick="showPage('discharge',this)">🚪 Discharge</button>
-<button onclick="showPage('laporan',this)">📊 Laporan</button>
-</nav>
-
-<main>
-
-<section id="dashboard" class="section active">
-<h2>Dashboard</h2>
-<div class="cards">
-<div class="card"><h3>Total Pasien</h3><strong id="totalPasien">0</strong></div>
-<div class="card"><h3>Rawat Jalan</h3><strong id="totalJalan">0</strong></div>
-<div class="card"><h3>Rawat Inap Aktif</h3><strong id="totalInap">0</strong></div>
-<div class="card"><h3>Bed Tersedia</h3><strong id="totalTersedia">0</strong></div>
-<div class="card"><h3>Bed Terisi</h3><strong id="totalTerisi">0</strong></div>
-</div>
-<div class="panel">
-<h3>Informasi Sistem</h3>
-<div class="notice">
-NURSECARE versi lokal menyimpan data pada browser dan perangkat yang digunakan. Data tidak otomatis tersinkron ke perangkat lain.
-</div>
-</div>
-</section>
-
-<section id="pasien" class="section">
-<h2>Data Pasien</h2>
-<div class="panel">
-<h3>Tambah Pasien</h3>
-<form id="formPasien">
-<div class="form-grid">
-<div><label>Nomor Rekam Medis</label><input id="rm" required></div>
-<div><label>Nama Lengkap</label><input id="nama" required></div>
-<div><label>NIK</label><input id="nik" maxlength="16" minlength="16" pattern="[0-9]{16}" required></div>
-<div><label>Tanggal Lahir</label><input type="date" id="lahir" required></div>
-<div><label>Jenis Kelamin</label>
-<select id="jk" required><option value="">Pilih</option><option>Laki-laki</option><option>Perempuan</option></select>
-</div>
-<div><label>Nomor HP</label><input id="telepon" type="tel" required></div>
-<div><label>Tanggal Kunjungan</label><input type="date" id="tanggalKunjungan" required></div>
-<div><label>Alamat</label><textarea id="alamat" required></textarea></div>
-</div>
-<button>Simpan Pasien</button>
-</form>
-</div>
-
-<div class="panel">
-<h3>Daftar Pasien</h3>
-<input id="cariPasien" placeholder="Cari nama, RM, NIK atau HP" oninput="renderPasien()">
-<div class="table-wrap">
-<table>
-<thead><tr><th>No</th><th>No. RM</th><th>Nama</th><th>NIK</th><th>Tanggal Lahir</th><th>Tanggal Kunjungan</th><th>HP</th><th>Alamat</th><th>Aksi</th></tr></thead>
-<tbody id="tabelPasien"></tbody>
-</table>
-</div>
-</div>
-</section>
-
-<section id="jalan" class="section">
-<h2>Registrasi Rawat Jalan</h2>
-<div class="panel">
-<form id="formJalan">
-<label>Pilih Pasien</label><select id="pasienJalan" required></select>
-<div class="form-grid">
-<div><label>Tanggal Kunjungan</label><input type="date" id="tanggalJalan" required></div>
-<div><label>Dokter</label><input id="dokterJalan" required></div>
-<div><label>Poli Tujuan</label>
-<select id="poli" required>
-<option value="">Pilih Poli</option>
-<option>Umum</option><option>Anak</option><option>Penyakit Dalam</option><option>Bedah</option><option>Jiwa</option><option>Gigi</option>
-</select>
-</div>
-<div><label>Status</label>
-<select id="statusJalan"><option>Menunggu</option><option>Dalam Pemeriksaan</option><option>Selesai</option><option>Batal</option></select>
-</div>
-</div>
-<label>Keluhan</label><textarea id="keluhan" required></textarea>
-<label>Riwayat Penyakit</label><textarea id="riwayatPenyakit"></textarea>
-<label>Alergi</label><textarea id="alergi"></textarea>
-<button>Simpan Registrasi</button>
-</form>
-</div>
-<div class="panel">
-<h3>Data Rawat Jalan</h3>
-<div class="table-wrap">
-<table>
-<thead><tr><th>No</th><th>Pasien</th><th>Tanggal</th><th>Dokter</th><th>Poli</th><th>Keluhan</th><th>Riwayat Penyakit</th><th>Alergi</th><th>Status</th><th>Aksi</th></tr></thead>
-<tbody id="tabelJalan"></tbody>
-</table>
-</div>
-</div>
-</section>
-
-<section id="inap" class="section">
-<h2>Registrasi Rawat Inap</h2>
-<div class="panel">
-<form id="formInap">
-<label>Pilih Pasien</label><select id="pasienInap" required></select>
-<div class="form-grid">
-<div><label>Tanggal Masuk</label><input type="date" id="tanggalInap" required></div>
-<div><label>Diagnosis</label><input id="diagnosa" required></div>
-<div><label>Dokter Penanggung Jawab</label><input id="dokterInap" required></div>
-<div><label>Perawat Penanggung Jawab</label><input id="perawatInap" required></div>
-<div><label>Ruangan</label>
-<select id="ruangan"><option>Mawar</option><option>Anggrek</option><option>ICU</option><option>Flamboyan</option></select>
-</div>
-<div><label>Nomor Bed</label><select id="nomorBed" required></select></div>
-</div>
-<button>Simpan Rawat Inap</button>
-</form>
-</div>
-<div class="panel">
-<h3>Pasien Rawat Inap Aktif</h3>
-<div class="table-wrap">
-<table>
-<thead><tr><th>No</th><th>Pasien</th><th>Tanggal Masuk</th><th>Diagnosis</th><th>Dokter PJ</th><th>Perawat PJ</th><th>Ruangan</th><th>Bed</th></tr></thead>
-<tbody id="tabelInap"></tbody>
-</table>
-</div>
-</div>
-</section>
-
-<section id="bed" class="section">
-<h2>Manajemen Tempat Tidur</h2>
-<div class="panel">
-<h3>Tambah Bed</h3>
-<form id="formBed">
-<div class="form-grid">
-<div><label>Ruangan</label>
-<select id="bedRuangan"><option>Mawar</option><option>Anggrek</option><option>ICU</option><option>Flamboyan</option></select>
-</div>
-<div><label>Nomor Bed</label><input id="bedNomor" required></div>
-</div>
-<button>Tambah Bed</button>
-</form>
-<p class="small">Setiap ruangan memiliki 5 bed awal. Bed tambahan dapat dibuat melalui form ini.</p>
-</div>
-<div class="bed-grid" id="bedGrid"></div>
-</section>
-
-<section id="riwayat" class="section">
-<h2>Riwayat Kunjungan Pasien</h2>
-<div class="panel">
-<label>Filter Pasien</label><select id="filterRiwayat" onchange="renderRiwayat()"><option value="">Semua Pasien</option></select>
-<div class="table-wrap">
-<table>
-<thead><tr><th>No</th><th>Pasien</th><th>Jenis Pelayanan</th><th>Tanggal</th><th>Dokter/Petugas</th><th>Keterangan</th><th>Status</th></tr></thead>
-<tbody id="tabelRiwayat"></tbody>
-</table>
-</div>
-</div>
-</section>
-
-<section id="pindah" class="section">
-<h2>Transfer Pasien</h2>
-<div class="panel">
-<form id="formPindah">
-<label>Pilih Pasien Rawat Inap</label><select id="pilihPindah" required></select>
-<div class="form-grid">
-<div><label>Ruangan Tujuan</label>
-<select id="ruangTujuan"><option>Mawar</option><option>Anggrek</option><option>ICU</option><option>Flamboyan</option></select>
-</div>
-<div><label>Bed Tujuan</label><select id="bedTujuan" required></select></div>
-</div>
-<label>Alasan Perpindahan</label><textarea id="alasanPindah" required></textarea>
-<button>Proses Transfer</button>
-</form>
-</div>
-<div class="panel">
-<h3>Riwayat Transfer</h3>
-<div class="table-wrap">
-<table><thead><tr><th>No</th><th>Pasien</th><th>Tanggal</th><th>Dari</th><th>Ke</th><th>Alasan</th></tr></thead><tbody id="tabelTransfer"></tbody></table>
-</div>
-</div>
-</section>
-
-<section id="discharge" class="section">
-<h2>Pasien Dipulangkan</h2>
-<div class="panel">
-<h3>Rawat Inap Aktif</h3>
-<div class="table-wrap">
-<table><thead><tr><th>No</th><th>Pasien</th><th>Ruangan/Bed</th><th>Tanggal Masuk</th><th>Aksi</th></tr></thead><tbody id="tabelDischargeAktif"></tbody></table>
-</div>
-</div>
-<div class="panel">
-<h3>Riwayat Discharge</h3>
-<div class="table-wrap">
-<table><thead><tr><th>No</th><th>Pasien</th><th>Tanggal Masuk</th><th>Tanggal Pulang</th><th>Ruangan</th><th>Ringkasan</th></tr></thead><tbody id="tabelDischarge"></tbody></table>
-</div>
-</div>
-</section>
-
-<section id="laporan" class="section">
-<h2>Laporan NURSECARE</h2>
-<div class="cards">
-<div class="card"><h3>Total Pasien</h3><strong id="lapTotal">0</strong></div>
-<div class="card"><h3>Rawat Jalan</h3><strong id="lapJalan">0</strong></div>
-<div class="card"><h3>Rawat Inap Aktif</h3><strong id="lapInap">0</strong></div>
-<div class="card"><h3>Riwayat Transfer</h3><strong id="lapTransfer">0</strong></div>
-<div class="card"><h3>Dipulangkan</h3><strong id="lapPulang">0</strong></div>
-</div>
-<div class="panel">
-<h3>Diagram Pelayanan</h3><div id="diagramLaporan"></div>
-</div>
-<div class="panel">
-<h3>Diagram Ketersediaan Bed</h3><div id="diagramBed"></div>
-</div>
-<div class="no-print"><button onclick="window.print()">Cetak Laporan</button></div>
-</section>
-
-</main>
-</div>
-</div>
-
 <script>
-const KEY='nursecare_data_v3',AUTH='nursecare_admin_v1',SESSION='nursecare_session_v1';
-const ROOMS=['Mawar','Anggrek','ICU','Flamboyan'];
-let data={pasien:[],jalan:[],inap:[],bed:[],transfer:[],discharge:[]};
-const $=id=>document.getElementById(id);
-const today=()=>new Date().toISOString().slice(0,10);
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const uid=()=>Date.now()+Math.floor(Math.random()*1000);
+/* =========================================
+   NURSECARE - SUPABASE CONFIGURATION
+========================================= */
 
-async function hashPassword(p){
-const bytes=new TextEncoder().encode(p);
-const hash=await crypto.subtle.digest('SHA-256',bytes);
-return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,'0')).join('');
+const SUPABASE_URL = 'https://dfyvyuaqirpsracqruho.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_4o5QhuKNRLQrAFByiyec4g_lii0YbX7';
+
+const SUPABASE_TABLE = 'nursecare_store';
+
+const KEY = 'nursecare_data_v3';
+const AUTH = 'nursecare_admin_v1';
+const SESSION = 'nursecare_session_v1';
+
+const ROOMS = ['Mawar','Anggrek','ICU','Flamboyan'];
+
+let data = {
+    pasien: [],
+    jalan: [],
+    inap: [],
+    bed: [],
+    transfer: [],
+    discharge: []
+};
+
+let lastUpdated = '';
+let syncTimer = null;
+let saveQueue = Promise.resolve();
+let isLoading = false;
+
+const $ = id => document.getElementById(id);
+
+const today = () => {
+    const d = new Date();
+    const offset = d.getTimezoneOffset();
+    return new Date(d.getTime() - offset * 60000)
+        .toISOString().slice(0,10);
+};
+
+const uid = () => Date.now() + Math.floor(Math.random()*1000);
+
+const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+}[c]));
+
+/* =========================================
+   SUPABASE REQUEST
+========================================= */
+
+function supabaseHeaders(extra = {}) {
+    return {
+        'apikey': SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        ...extra
+    };
 }
-function initLogin(){
-const exists=localStorage.getItem(AUTH);
-$('setupBox').style.display=exists?'none':'block';
-$('loginBox').style.display=exists?'block':'none';
-if(sessionStorage.getItem(SESSION)==='1')openApp();
+
+async function supabaseGet() {
+    const response = await fetch(
+        `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?id=eq.1&select=id,payload,updated_at`,
+        {
+            method: 'GET',
+            headers: supabaseHeaders()
+        }
+    );
+
+    if (!response.ok) {
+        throw new Error('Gagal mengambil data: ' + await response.text());
+    }
+
+    return await response.json();
 }
-$('setupForm').addEventListener('submit',async e=>{
-e.preventDefault();
-const u=$('newUsername').value.trim(),p=$('newPassword').value;
-if(p!==$('confirmPassword').value)return $('pesanLogin').textContent='Password tidak sama.';
-if(u.length<4||p.length<8)return $('pesanLogin').textContent='Username minimal 4 karakter dan password minimal 8 karakter.';
-try{
-localStorage.setItem(AUTH,JSON.stringify({username:u,passwordHash:await hashPassword(p)}));
-$('pesanLogin').textContent='Akun berhasil dibuat. Silakan login.';
+
+async function supabaseSave() {
+    const response = await fetch(
+        `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?on_conflict=id`,
+        {
+            method: 'POST',
+            headers: supabaseHeaders({
+                'Prefer': 'resolution=merge-duplicates,return=minimal'
+            }),
+            body: JSON.stringify({
+                id: 1,
+                payload: data,
+                updated_at: new Date().toISOString()
+            })
+        }
+    );
+
+    if (!response.ok) {
+        throw new Error('Gagal menyimpan data: ' + await response.text());
+    }
+
+    lastUpdated = new Date().toISOString();
+}
+
+/* =========================================
+   INITIAL DATA
+========================================= */
+
+function createInitialBeds() {
+    if (!Array.isArray(data.bed) || data.bed.length === 0) {
+        data.bed = [];
+
+        ROOMS.forEach(room => {
+            for (let n = 1; n <= 5; n++) {
+                data.bed.push({
+                    id: uid(),
+                    ruangan: room,
+                    nomor: String(n),
+                    status: 'Tersedia'
+                });
+            }
+        });
+    }
+}
+
+function normalizeData(value) {
+    const defaults = {
+        pasien: [],
+        jalan: [],
+        inap: [],
+        bed: [],
+        transfer: [],
+        discharge: []
+    };
+
+    const result = {...defaults, ...(value || {})};
+
+    Object.keys(defaults).forEach(key => {
+        if (!Array.isArray(result[key])) {
+            result[key] = [];
+        }
+    });
+
+    return result;
+}
+
+/* =========================================
+   LOAD DATABASE
+========================================= */
+
+async function loadData() {
+    if (isLoading) return;
+
+    isLoading = true;
+    setConnectionStatus('Menghubungkan ke database...', false);
+
+    try {
+        const rows = await supabaseGet();
+
+        if (rows.length > 0) {
+            data = normalizeData(rows[0].payload);
+            lastUpdated = rows[0].updated_at || '';
+
+            localStorage.setItem(KEY, JSON.stringify(data));
+
+        } else {
+            const saved = localStorage.getItem(KEY);
+
+            if (saved) {
+                try {
+                    data = normalizeData(JSON.parse(saved));
+                } catch (e) {
+                    data = normalizeData({});
+                }
+            }
+
+            createInitialBeds();
+
+            await supabaseSave();
+            localStorage.setItem(KEY, JSON.stringify(data));
+        }
+
+        createInitialBeds();
+        renderAll();
+
+        setConnectionStatus('● Terhubung ke Supabase', true);
+
+        startAutoSync();
+
+    } catch (error) {
+        console.error(error);
+
+        setConnectionStatus('● Koneksi database gagal', false);
+
+        alert(
+            'NURSECARE tidak dapat terhubung ke Supabase.\n\n' +
+            error.message +
+            '\n\nPeriksa URL, API Key, tabel, dan kebijakan database.'
+        );
+
+    } finally {
+        isLoading = false;
+    }
+}
+
+/* =========================================
+   SAVE DATABASE
+========================================= */
+
+function saveData(render = true) {
+    localStorage.setItem(KEY, JSON.stringify(data));
+
+    if (render) renderAll();
+
+    if (render) {
+        setConnectionStatus('Menyimpan data...', false);
+    }
+
+    saveQueue = saveQueue.then(async () => {
+        try {
+            await supabaseSave();
+
+            localStorage.setItem(KEY, JSON.stringify(data));
+
+            setConnectionStatus('● Data tersimpan online', true);
+
+        } catch (error) {
+            console.error(error);
+
+            setConnectionStatus('● Gagal menyimpan ke server', false);
+
+            alert(
+                'Data tersimpan sementara di browser, tetapi gagal dikirim ke Supabase.\n\n' +
+                error.message
+            );
+        }
+    });
+
+    return saveQueue;
+}
+
+/* =========================================
+   AUTO SYNCHRONIZATION
+========================================= */
+
+function startAutoSync() {
+    if (syncTimer) clearInterval(syncTimer);
+
+    syncTimer = setInterval(async () => {
+        if (!sessionStorage.getItem(SESSION)) return;
+        if (document.hidden) return;
+        if (isLoading) return;
+
+        try {
+            const rows = await supabaseGet();
+
+            if (!rows.length) return;
+
+            const remoteTime = rows[0].updated_at || '';
+
+            if (remoteTime && remoteTime !== lastUpdated) {
+                data = normalizeData(rows[0].payload);
+                lastUpdated = remoteTime;
+
+                localStorage.setItem(KEY, JSON.stringify(data));
+
+                renderAll();
+
+                setConnectionStatus('● Data berhasil disinkronkan', true);
+            }
+
+        } catch (error) {
+            console.error('Sinkronisasi:', error);
+            setConnectionStatus('● Menunggu koneksi...', false);
+        }
+
+    }, 10000);
+}
+
+function setConnectionStatus(message, success) {
+    const status = document.querySelector('header div:last-child span');
+
+    if (status) {
+        status.textContent = message;
+        status.style.color = success ? '#86efac' : '#fcd34d';
+    }
+}
+
+/* =========================================
+   LOGIN ADMINISTRATOR
+========================================= */
+
+async function hashPassword(password) {
+    const bytes = new TextEncoder().encode(password);
+
+    const hash = await crypto.subtle.digest('SHA-256', bytes);
+
+    return Array.from(new Uint8Array(hash))
+        .map(b => b.toString(16).padStart(2,'0'))
+        .join('');
+}
+
+function initLogin() {
+    const exists = localStorage.getItem(AUTH);
+
+    $('setupBox').style.display = exists ? 'none' : 'block';
+    $('loginBox').style.display = exists ? 'block' : 'none';
+
+    if (sessionStorage.getItem(SESSION) === '1') {
+        openApp();
+    }
+}
+
+$('setupForm').addEventListener('submit', async e => {
+    e.preventDefault();
+
+    const username = $('newUsername').value.trim();
+    const password = $('newPassword').value;
+
+    if (password !== $('confirmPassword').value) {
+        return $('pesanLogin').textContent = 'Password tidak sama.';
+    }
+
+    if (username.length < 4 || password.length < 8) {
+        return $('pesanLogin').textContent =
+            'Username minimal 4 karakter dan password minimal 8 karakter.';
+    }
+
+    try {
+        localStorage.setItem(AUTH, JSON.stringify({
+            username,
+            passwordHash: await hashPassword(password)
+        }));
+
+        $('pesanLogin').textContent = 'Akun berhasil dibuat. Silakan login.';
+
+        initLogin();
+
+    } catch (error) {
+        $('pesanLogin').textContent = 'Gagal membuat akun.';
+    }
+});
+
+$('loginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+
+    try {
+        const account = JSON.parse(localStorage.getItem(AUTH) || 'null');
+
+        if (
+            account &&
+            $('username').value.trim() === account.username &&
+            await hashPassword($('password').value) === account.passwordHash
+        ) {
+            sessionStorage.setItem(SESSION, '1');
+            $('pesanLogin').textContent = '';
+            openApp();
+
+        } else {
+            $('pesanLogin').textContent = 'Username atau password salah.';
+        }
+
+    } catch (error) {
+        $('pesanLogin').textContent = 'Login tidak dapat diproses.';
+    }
+});
+
+function openApp() {
+    $('loginPage').style.display = 'none';
+    $('app').style.display = 'block';
+
+    loadData();
+}
+
+function logout() {
+    sessionStorage.removeItem(SESSION);
+
+    if (syncTimer) clearInterval(syncTimer);
+
+    $('app').style.display = 'none';
+    $('loginPage').style.display = 'flex';
+
+    $('loginForm').reset();
+
+    initLogin();
+}
+
+/* =========================================
+   NAVIGATION
+========================================= */
+
+function showPage(id, btn) {
+    document.querySelectorAll('.section').forEach(section => {
+        section.classList.remove('active');
+    });
+
+    $(id).classList.add('active');
+
+    document.querySelectorAll('.sidebar button').forEach(button => {
+        button.classList.remove('active');
+    });
+
+    if (btn) btn.classList.add('active');
+
+    if (id === 'laporan') renderLaporan();
+}
+
+/* =========================================
+   PATIENT DATA
+========================================= */
+
+function patientName(id) {
+    return data.pasien.find(p => String(p.id) === String(id))?.nama || '-';
+}
+
+function fillPatients(id) {
+    const el = $(id);
+    if (!el) return;
+
+    const old = el.value;
+
+    el.innerHTML =
+        '<option value="">Pilih pasien</option>' +
+        data.pasien.map(p =>
+            `<option value="${p.id}">${esc(p.rm)} - ${esc(p.nama)}</option>`
+        ).join('');
+
+    if ([...el.options].some(o => o.value === old)) {
+        el.value = old;
+    }
+}
+
+function renderPasien() {
+    const q = ($('cariPasien').value || '').toLowerCase();
+
+    const list = data.pasien.filter(p =>
+        [p.rm, p.nama, p.nik, p.telepon]
+            .join(' ')
+            .toLowerCase()
+            .includes(q)
+    );
+
+    $('tabelPasien').innerHTML = list.map((p, i) => `
+        <tr>
+            <td>${i+1}</td>
+            <td>${esc(p.rm)}</td>
+            <td>${esc(p.nama)}</td>
+            <td>${esc(p.nik)}</td>
+            <td>${esc(p.lahir)}</td>
+            <td>${esc(p.tanggalKunjungan)}</td>
+            <td>${esc(p.telepon)}</td>
+            <td>${esc(p.alamat)}</td>
+            <td><button class="btn-danger" onclick="hapusPasien(${p.id})">Hapus</button></td>
+        </tr>
+    `).join('') || '<tr><td colspan="9" class="empty">Belum ada pasien.</td></tr>';
+
+    ['pasienJalan','pasienInap'].forEach(fillPatients);
+
+    const filter = $('filterRiwayat');
+    const old = filter.value;
+
+    filter.innerHTML =
+        '<option value="">Semua pasien</option>' +
+        data.pasien.map(p =>
+            `<option value="${p.id}">${esc(p.nama)}</option>`
+        ).join('');
+
+    filter.value = old;
+}
+
+$('formPasien').addEventListener('submit', e => {
+    e.preventDefault();
+
+    const rm = $('rm').value.trim();
+    const nik = $('nik').value.trim();
+
+    if (data.pasien.some(p => p.rm.toLowerCase() === rm.toLowerCase())) {
+        return alert('Nomor RM sudah digunakan.');
+    }
+
+    if (data.pasien.some(p => p.nik === nik)) {
+        return alert('NIK sudah terdaftar.');
+    }
+
+    if (!/^\d{16}$/.test(nik)) {
+        return alert('NIK harus 16 digit.');
+    }
+
+    data.pasien.push({
+        id: uid(),
+        rm,
+        nama: $('nama').value.trim(),
+        nik,
+        lahir: $('lahir').value,
+        jk: $('jk').value,
+        telepon: $('telepon').value.trim(),
+        tanggalKunjungan: $('tanggalKunjungan').value,
+        alamat: $('alamat').value.trim()
+    });
+
+    saveData();
+
+    e.target.reset();
+
+    alert('Pasien berhasil disimpan.');
+});
+
+function hapusPasien(id) {
+    if (
+        data.jalan.some(x => x.pasienId === id) ||
+        data.inap.some(x => x.pasienId === id) ||
+        data.discharge.some(x => x.pasienId === id)
+    ) {
+        return alert('Pasien mempunyai riwayat pelayanan sehingga tidak dapat dihapus.');
+    }
+
+    if (confirm('Hapus data pasien?')) {
+        data.pasien = data.pasien.filter(x => x.id !== id);
+        saveData();
+    }
+}
+
+/* =========================================
+   RAWAT JALAN
+========================================= */
+
+$('formJalan').addEventListener('submit', e => {
+    e.preventDefault();
+
+    const pasienId = Number($('pasienJalan').value);
+
+    if (!pasienId) return alert('Pilih pasien.');
+
+    data.jalan.push({
+        id: uid(),
+        pasienId,
+        tanggal: $('tanggalJalan').value,
+        dokter: $('dokterJalan').value.trim(),
+        poli: $('poli').value,
+        keluhan: $('keluhan').value.trim(),
+        riwayatPenyakit: $('riwayatPenyakit').value.trim(),
+        alergi: $('alergi').value.trim(),
+        status: $('statusJalan').value
+    });
+
+    saveData();
+
+    e.target.reset();
+    $('tanggalJalan').value = today();
+});
+
+function updateStatusJalan(id) {
+    const x = data.jalan.find(a => a.id === id);
+    if (!x) return;
+
+    const v = prompt(
+        'Status: Menunggu / Dalam Pemeriksaan / Selesai / Batal',
+        x.status
+    );
+
+    if (['Menunggu','Dalam Pemeriksaan','Selesai','Batal'].includes(v)) {
+        x.status = v;
+        saveData();
+    }
+}
+
+function hapusJalan(id) {
+    if (confirm('Hapus registrasi ini?')) {
+        data.jalan = data.jalan.filter(x => x.id !== id);
+        saveData();
+    }
+}
+
+function renderJalan() {
+    $('tabelJalan').innerHTML = data.jalan.map((x,i) => `
+        <tr>
+            <td>${i+1}</td>
+            <td>${esc(patientName(x.pasienId))}</td>
+            <td>${esc(x.tanggal)}</td>
+            <td>${esc(x.dokter)}</td>
+            <td>${esc(x.poli)}</td>
+            <td>${esc(x.keluhan)}</td>
+            <td>${esc(x.riwayatPenyakit || '-')}</td>
+            <td>${esc(x.alergi || '-')}</td>
+            <td>${esc(x.status)}</td>
+            <td>
+                <div class="actions">
+                    <button onclick="updateStatusJalan(${x.id})">Status</button>
+                    <button class="btn-danger" onclick="hapusJalan(${x.id})">Hapus</button>
+                </div>
+            </td>
+        </tr>
+    `).join('') || '<tr><td colspan="10" class="empty">Belum ada data.</td></tr>';
+}
+
+/* =========================================
+   BED MANAGEMENT
+========================================= */
+
+function bedBy(room, no) {
+    return data.bed.find(b =>
+        b.ruangan === room && b.nomor === String(no)
+    );
+}
+
+function usedBed(room, no, except = null) {
+    return data.inap.some(x =>
+        x.id !== except &&
+        x.ruangan === room &&
+        x.nomorBed === String(no)
+    );
+}
+
+function badge(s) {
+    const cls =
+        s === 'Tersedia' ? 'available' :
+        s === 'Terisi' ? 'occupied' :
+        s === 'Dibersihkan' ? 'cleaning' :
+        s === 'Tidak Tersedia' ? 'unavailable' : '';
+
+    return `<span class="status ${cls}">${esc(s)}</span>`;
+}
+
+function updateBedOptions(roomId, bedId) {
+    const room = $(roomId).value;
+
+    const list = data.bed.filter(b =>
+        b.ruangan === room &&
+        b.status === 'Tersedia' &&
+        !usedBed(room, b.nomor)
+    );
+
+    $(bedId).innerHTML = list.map(b =>
+        `<option value="${esc(b.nomor)}">${esc(b.nomor)} — Tersedia</option>`
+    ).join('') || '<option value="">Tidak ada bed tersedia</option>';
+}
+
+$('ruangan').addEventListener('change', () => {
+    updateBedOptions('ruangan','nomorBed');
+});
+
+$('ruangTujuan').addEventListener('change', () => {
+    updateBedOptions('ruangTujuan','bedTujuan');
+});
+
+$('formBed').addEventListener('submit', e => {
+    e.preventDefault();
+
+    const room = $('bedRuangan').value;
+    const no = $('bedNomor').value.trim();
+
+    if (data.bed.some(b =>
+        b.ruangan === room &&
+        b.nomor.toLowerCase() === no.toLowerCase()
+    )) {
+        return alert('Bed sudah terdaftar.');
+    }
+
+    data.bed.push({
+        id: uid(),
+        ruangan: room,
+        nomor: no,
+        status: 'Tersedia'
+    });
+
+    saveData();
+    e.target.reset();
+});
+
+function setBedStatus(id) {
+    const b = data.bed.find(x => x.id === id);
+    if (!b) return;
+
+    if (usedBed(b.ruangan,b.nomor)) {
+        return alert('Bed sedang digunakan pasien.');
+    }
+
+    const v = prompt(
+        'Masukkan status: Tersedia / Dibersihkan / Tidak Tersedia',
+        b.status
+    );
+
+    if (['Tersedia','Dibersihkan','Tidak Tersedia'].includes(v)) {
+        b.status = v;
+        saveData();
+    }
+}
+
+function deleteBed(id) {
+    const b = data.bed.find(x => x.id === id);
+    if (!b) return;
+
+    if (usedBed(b.ruangan,b.nomor)) {
+        return alert('Bed sedang digunakan.');
+    }
+
+    if (confirm('Hapus bed?')) {
+        data.bed = data.bed.filter(x => x.id !== id);
+        saveData();
+    }
+}
+
+function renderBed() {
+    $('bedGrid').innerHTML = ROOMS.map(room => {
+        const beds = data.bed
+            .filter(b => b.ruangan === room)
+            .sort((a,b) =>
+                a.nomor.localeCompare(b.nomor,undefined,{numeric:true})
+            );
+
+        return `
+            <div class="room-card">
+                <h3>${esc(room)}</h3>
+                <p>Total bed: ${beds.length}</p>
+                ${beds.map(b => `
+                    <div class="bed-item">
+                        <span>Bed ${esc(b.nomor)} ${badge(b.status)}</span>
+                        <span class="actions">
+                            <button class="btn-secondary" onclick="setBedStatus(${b.id})">Ubah</button>
+                            <button class="btn-danger" onclick="deleteBed(${b.id})">×</button>
+                        </span>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    }).join('');
+}
+
+/* =========================================
+   RAWAT INAP
+========================================= */
+
+$('formInap').addEventListener('submit', e => {
+    e.preventDefault();
+
+    const pasienId = Number($('pasienInap').value);
+    const room = $('ruangan').value;
+    const no = $('nomorBed').value;
+
+    if (!pasienId) return alert('Pilih pasien.');
+
+    if (data.inap.some(x => x.pasienId === pasienId)) {
+        return alert('Pasien masih rawat inap aktif.');
+    }
+
+    const bed = bedBy(room,no);
+
+    if (!bed || bed.status !== 'Tersedia' || usedBed(room,no)) {
+        return alert('Bed tidak tersedia.');
+    }
+
+    data.inap.push({
+        id: uid(),
+        pasienId,
+        tanggal: $('tanggalInap').value,
+        diagnosa: $('diagnosa').value.trim(),
+        dokter: $('dokterInap').value.trim(),
+        perawat: $('perawatInap').value.trim(),
+        ruangan: room,
+        nomorBed: no
+    });
+
+    bed.status = 'Terisi';
+
+    saveData();
+
+    e.target.reset();
+    $('tanggalInap').value = today();
+
+    updateBedOptions('ruangan','nomorBed');
+});
+
+function renderInap() {
+    $('tabelInap').innerHTML = data.inap.map((x,i) => `
+        <tr>
+            <td>${i+1}</td>
+            <td>${esc(patientName(x.pasienId))}</td>
+            <td>${esc(x.tanggal)}</td>
+            <td>${esc(x.diagnosa)}</td>
+            <td>${esc(x.dokter)}</td>
+            <td>${esc(x.perawat)}</td>
+            <td>${esc(x.ruangan)}</td>
+            <td>${esc(x.nomorBed)}</td>
+        </tr>
+    `).join('') || '<tr><td colspan="8" class="empty">Tidak ada pasien aktif.</td></tr>';
+
+    $('pilihPindah').innerHTML = data.inap.map(x => `
+        <option value="${x.id}">
+            ${esc(patientName(x.pasienId))} — ${esc(x.ruangan)} / ${esc(x.nomorBed)}
+        </option>
+    `).join('') || '<option value="">Tidak ada pasien rawat inap</option>';
+
+    updateBedOptions('ruangTujuan','bedTujuan');
+}
+
+/* =========================================
+   TRANSFER PASIEN
+========================================= */
+
+$('formPindah').addEventListener('submit', e => {
+    e.preventDefault();
+
+    const id = Number($('pilihPindah').value);
+    const x = data.inap.find(a => a.id === id);
+    const room = $('ruangTujuan').value;
+    const no = $('bedTujuan').value;
+
+    if (!x) return alert('Pilih pasien.');
+
+    const target = bedBy(room,no);
+
+    if (!target || target.status !== 'Tersedia' || usedBed(room,no)) {
+        return alert('Bed tujuan tidak tersedia.');
+    }
+
+    if (x.ruangan === room && x.nomorBed === no) {
+        return alert('Pasien sudah di bed tersebut.');
+    }
+
+    const from = x.ruangan + ' / Bed ' + x.nomorBed;
+    const old = bedBy(x.ruangan,x.nomorBed);
+
+    if (old) old.status = 'Dibersihkan';
+
+    target.status = 'Terisi';
+
+    x.ruangan = room;
+    x.nomorBed = no;
+
+    data.transfer.push({
+        id: uid(),
+        pasienId: x.pasienId,
+        tanggal: today(),
+        dari: from,
+        ke: room + ' / Bed ' + no,
+        alasan: $('alasanPindah').value.trim()
+    });
+
+    saveData();
+
+    e.target.reset();
+
+    alert('Transfer berhasil.');
+});
+
+function renderTransfer() {
+    $('tabelTransfer').innerHTML = data.transfer.map((x,i) => `
+        <tr>
+            <td>${i+1}</td>
+            <td>${esc(patientName(x.pasienId))}</td>
+            <td>${esc(x.tanggal)}</td>
+            <td>${esc(x.dari)}</td>
+            <td>${esc(x.ke)}</td>
+            <td>${esc(x.alasan)}</td>
+        </tr>
+    `).join('') || '<tr><td colspan="6" class="empty">Belum ada transfer.</td></tr>';
+}
+
+/* =========================================
+   DISCHARGE
+========================================= */
+
+function dischargePatient(id) {
+    const x = data.inap.find(a => a.id === id);
+    if (!x) return;
+
+    const tanggal = prompt('Tanggal pulang YYYY-MM-DD',today());
+    if (!tanggal) return;
+
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) {
+        return alert('Format tanggal tidak sesuai.');
+    }
+
+    const ringkasan = prompt('Ringkasan kondisi / instruksi pulang:','');
+    if (ringkasan === null) return;
+
+    data.discharge.push({
+        id: uid(),
+        pasienId: x.pasienId,
+        tanggalMasuk: x.tanggal,
+        tanggalPulang: tanggal,
+        ruangan: x.ruangan,
+        bed: x.nomorBed,
+        ringkasan
+    });
+
+    const bed = bedBy(x.ruangan,x.nomorBed);
+
+    if (bed) bed.status = 'Dibersihkan';
+
+    data.inap = data.inap.filter(a => a.id !== id);
+
+    saveData();
+}
+
+function renderDischarge() {
+    $('tabelDischargeAktif').innerHTML = data.inap.map((x,i) => `
+        <tr>
+            <td>${i+1}</td>
+            <td>${esc(patientName(x.pasienId))}</td>
+            <td>${esc(x.ruangan)} / ${esc(x.nomorBed)}</td>
+            <td>${esc(x.tanggal)}</td>
+            <td><button class="btn-success" onclick="dischargePatient(${x.id})">Proses Pulang</button></td>
+        </tr>
+    `).join('') || '<tr><td colspan="5" class="empty">Tidak ada pasien aktif.</td></tr>';
+
+    $('tabelDischarge').innerHTML = data.discharge.map((x,i) => `
+        <tr>
+            <td>${i+1}</td>
+            <td>${esc(patientName(x.pasienId))}</td>
+            <td>${esc(x.tanggalMasuk)}</td>
+            <td>${esc(x.tanggalPulang)}</td>
+            <td>${esc(x.ruangan)}</td>
+            <td>${esc(x.ringkasan)}</td>
+        </tr>
+    `).join('') || '<tr><td colspan="6" class="empty">Belum ada data discharge.</td></tr>';
+}
+
+/* =========================================
+   RIWAYAT KUNJUNGAN
+========================================= */
+
+function renderRiwayat() {
+    const filter = $('filterRiwayat').value;
+    let rows = [];
+
+    data.jalan.forEach(x => rows.push({
+        id:x.pasienId,
+        jenis:'Rawat Jalan',
+        tanggal:x.tanggal,
+        petugas:x.dokter,
+        keterangan:'Poli '+x.poli+' — '+x.keluhan,
+        status:x.status
+    }));
+
+    data.inap.forEach(x => rows.push({
+        id:x.pasienId,
+        jenis:'Rawat Inap',
+        tanggal:x.tanggal,
+        petugas:x.dokter,
+        keterangan:x.diagnosa+' — '+x.ruangan+' / '+x.nomorBed,
+        status:'Aktif'
+    }));
+
+    data.transfer.forEach(x => rows.push({
+        id:x.pasienId,
+        jenis:'Transfer',
+        tanggal:x.tanggal,
+        petugas:'-',
+        keterangan:x.dari+' → '+x.ke+'; '+x.alasan,
+        status:'Dipindahkan'
+    }));
+
+    data.discharge.forEach(x => rows.push({
+        id:x.pasienId,
+        jenis:'Discharge',
+        tanggal:x.tanggalPulang,
+        petugas:'-',
+        keterangan:x.ringkasan,
+        status:'Dipulangkan'
+    }));
+
+    rows = rows
+        .filter(x => !filter || String(x.id) === filter)
+        .sort((a,b) => b.tanggal.localeCompare(a.tanggal));
+
+    $('tabelRiwayat').innerHTML = rows.map((x,i) => `
+        <tr>
+            <td>${i+1}</td>
+            <td>${esc(patientName(x.id))}</td>
+            <td>${esc(x.jenis)}</td>
+            <td>${esc(x.tanggal)}</td>
+            <td>${esc(x.petugas)}</td>
+            <td>${esc(x.keterangan)}</td>
+            <td>${esc(x.status)}</td>
+        </tr>
+    `).join('') || '<tr><td colspan="7" class="empty">Belum ada riwayat.</td></tr>';
+}
+
+/* =========================================
+   LAPORAN DAN DIAGRAM
+========================================= */
+
+function bar(label,value,max) {
+    const width = max ? value/max*100 : 0;
+
+    return `
+        <div class="bar-row">
+            <span>${esc(label)}</span>
+            <div class="bar-track">
+                <div class="bar-fill" style="width:${width}%"></div>
+            </div>
+            <b>${value}</b>
+        </div>
+    `;
+}
+
+function renderLaporan() {
+    const values = [
+        ['Total pasien',data.pasien.length],
+        ['Rawat jalan',data.jalan.length],
+        ['Rawat inap aktif',data.inap.length],
+        ['Riwayat transfer',data.transfer.length],
+        ['Dipulangkan',data.discharge.length]
+    ];
+
+    const max = Math.max(1,...values.map(x => x[1]));
+
+    $('lapTotal').textContent = data.pasien.length;
+    $('lapJalan').textContent = data.jalan.length;
+    $('lapInap').textContent = data.inap.length;
+    $('lapTransfer').textContent = data.transfer.length;
+    $('lapPulang').textContent = data.discharge.length;
+
+    $('diagramLaporan').innerHTML = values.map(x =>
+        bar(x[0],x[1],max)
+    ).join('');
+
+    $('diagramBed').innerHTML = ROOMS.map(room => {
+        const beds = data.bed.filter(b => b.ruangan === room);
+        const maxBed = Math.max(1,beds.length);
+
+        return (
+            bar(room+' tersedia',
+                beds.filter(b => b.status === 'Tersedia').length,
+                maxBed
+            ) +
+            bar(room+' terisi',
+                beds.filter(b => b.status === 'Terisi').length,
+                maxBed
+            )
+        );
+    }).join('');
+}
+
+/* =========================================
+   DASHBOARD
+========================================= */
+
+function renderDashboard() {
+    $('totalPasien').textContent = data.pasien.length;
+    $('totalJalan').textContent = data.jalan.length;
+    $('totalInap').textContent = data.inap.length;
+
+    $('totalTersedia').textContent =
+        data.bed.filter(b => b.status === 'Tersedia').length;
+
+    $('totalTerisi').textContent =
+        data.bed.filter(b => b.status === 'Terisi').length;
+}
+
+/* =========================================
+   RENDER ALL
+========================================= */
+
+function renderAll() {
+    renderPasien();
+    renderJalan();
+    renderInap();
+    renderBed();
+    renderTransfer();
+    renderDischarge();
+    renderRiwayat();
+    renderDashboard();
+    renderLaporan();
+
+    $('tanggalJalan').value =
+        $('tanggalJalan').value || today();
+
+    $('tanggalInap').value =
+        $('tanggalInap').value || today();
+
+    updateBedOptions('ruangan','nomorBed');
+    updateBedOptions('ruangTujuan','bedTujuan');
+}
+
+/* =========================================
+   START APPLICATION
+========================================= */
+
 initLogin();
-}catch(err){$('pesanLogin').textContent='Tidak dapat membuat akun pada browser ini.';}
-});
-$('loginForm').addEventListener('submit',async e=>{
-e.preventDefault();
-try{
-const a=JSON.parse(localStorage.getItem(AUTH)||'null');
-if(a&&$('username').value.trim()===a.username&&await hashPassword($('password').value)===a.passwordHash){
-sessionStorage.setItem(SESSION,'1');$('pesanLogin').textContent='';openApp();
-}else $('pesanLogin').textContent='Username atau password salah.';
-}catch(err){$('pesanLogin').textContent='Login tidak dapat diproses.';}
-});
-function openApp(){
-$('loginPage').style.display='none';$('app').style.display='block';loadData();
-}
-function logout(){
-sessionStorage.removeItem(SESSION);$('app').style.display='none';$('loginPage').style.display='flex';$('loginForm').reset();initLogin();
-}
-function showPage(id,btn){
-document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
-$(id).classList.add('active');
-document.querySelectorAll('.sidebar button').forEach(x=>x.classList.remove('active'));
-if(btn)btn.classList.add('active');
-if(id==='laporan')renderLaporan();
-}
-function loadData(){
-try{data={...data,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(e){alert('Data lokal tidak dapat dibaca.');}
-if(!data.bed.length){
-ROOMS.forEach(r=>{for(let n=1;n<=5;n++)data.bed.push({id:uid(),ruangan:r,nomor:String(n),status:'Tersedia'});});
-saveData(false);
-}
-renderAll();
-}
-function saveData(render=true){
-localStorage.setItem(KEY,JSON.stringify(data));
-if(render)renderAll();
-}
-function patientName(id){return data.pasien.find(p=>p.id===id)?.nama||'-';}
-function bedBy(room,no){return data.bed.find(b=>b.ruangan===room&&b.nomor===String(no));}
-function usedBed(room,no,except=null){return data.inap.some(x=>x.id!==except&&x.ruangan===room&&x.nomorBed===String(no));}
-function badge(s){
-const cls=s==='Tersedia'?'available':s==='Terisi'?'occupied':s==='Dibersihkan'?'cleaning':s==='Tidak Tersedia'?'unavailable':'';
-return `<span class="status ${cls}">${esc(s)}</span>`;
-}
-function fillPatients(id){
-const el=$(id),old=el.value;
-el.innerHTML='<option value="">Pilih pasien</option>'+data.pasien.map(p=>`<option value="${p.id}">${esc(p.rm)} - ${esc(p.nama)}</option>`).join('');
-if([...el.options].some(o=>o.value===old))el.value=old;
-}
-$('formPasien').addEventListener('submit',e=>{
-e.preventDefault();
-const rm=$('rm').value.trim(),nik=$('nik').value.trim();
-if(data.pasien.some(p=>p.rm.toLowerCase()===rm.toLowerCase()))return alert('Nomor RM sudah digunakan.');
-if(data.pasien.some(p=>p.nik===nik))return alert('NIK sudah terdaftar.');
-if(!/^\d{16}$/.test(nik))return alert('NIK harus 16 digit.');
-data.pasien.push({id:uid(),rm,nama:$('nama').value.trim(),nik,lahir:$('lahir').value,jk:$('jk').value,telepon:$('telepon').value.trim(),tanggalKunjungan:$('tanggalKunjungan').value,alamat:$('alamat').value.trim()});
-saveData();e.target.reset();alert('Pasien berhasil disimpan.');
-});
-function hapusPasien(id){
-if(data.jalan.some(x=>x.pasienId===id)||data.inap.some(x=>x.pasienId===id)||data.discharge.some(x=>x.pasienId===id))return alert('Pasien mempunyai riwayat pelayanan sehingga tidak dapat dihapus.');
-if(confirm('Hapus data pasien?')){data.pasien=data.pasien.filter(x=>x.id!==id);saveData();}
-}
-function renderPasien(){
-const q=($('cariPasien').value||'').toLowerCase();
-const list=data.pasien.filter(p=>[p.rm,p.nama,p.nik,p.telepon].join(' ').toLowerCase().includes(q));
-$('tabelPasien').innerHTML=list.map((p,i)=>`<tr><td>${i+1}</td><td>${esc(p.rm)}</td><td>${esc(p.nama)}</td><td>${esc(p.nik)}</td><td>${esc(p.lahir)}</td><td>${esc(p.tanggalKunjungan)}</td><td>${esc(p.telepon)}</td><td>${esc(p.alamat)}</td><td><button class="btn-danger" onclick="hapusPasien(${p.id})">Hapus</button></td></tr>`).join('')||'<tr><td colspan="9" class="empty">Belum ada pasien.</td></tr>';
-['pasienJalan','pasienInap'].forEach(fillPatients);
-$('filterRiwayat').innerHTML='<option value="">Semua pasien</option>'+data.pasien.map(p=>`<option value="${p.id}">${esc(p.nama)}</option>`).join('');
-}
-$('formJalan').addEventListener('submit',e=>{
-e.preventDefault();const pasienId=Number($('pasienJalan').value);
-if(!pasienId)return alert('Pilih pasien.');
-data.jalan.push({id:uid(),pasienId,tanggal:$('tanggalJalan').value,dokter:$('dokterJalan').value.trim(),poli:$('poli').value,keluhan:$('keluhan').value.trim(),riwayatPenyakit:$('riwayatPenyakit').value.trim(),alergi:$('alergi').value.trim(),status:$('statusJalan').value});
-saveData();e.target.reset();$('tanggalJalan').value=today();
-});
-function updateStatusJalan(id){
-const x=data.jalan.find(a=>a.id===id);if(!x)return;
-const v=prompt('Status: Menunggu / Dalam Pemeriksaan / Selesai / Batal',x.status);
-if(['Menunggu','Dalam Pemeriksaan','Selesai','Batal'].includes(v)){x.status=v;saveData();}
-}
-function hapusJalan(id){if(confirm('Hapus registrasi ini?')){data.jalan=data.jalan.filter(x=>x.id!==id);saveData();}}
-function renderJalan(){
-$('tabelJalan').innerHTML=data.jalan.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(patientName(x.pasienId))}</td><td>${esc(x.tanggal)}</td><td>${esc(x.dokter)}</td><td>${esc(x.poli)}</td><td>${esc(x.keluhan)}</td><td>${esc(x.riwayatPenyakit||'-')}</td><td>${esc(x.alergi||'-')}</td><td>${esc(x.status)}</td><td><div class="actions"><button onclick="updateStatusJalan(${x.id})">Status</button><button class="btn-danger" onclick="hapusJalan(${x.id})">Hapus</button></div></td></tr>`).join('')||'<tr><td colspan="10" class="empty">Belum ada data.</td></tr>';
-}
-function updateBedOptions(roomId,bedId){
-const room=$(roomId).value;
-const list=data.bed.filter(b=>b.ruangan===room&&b.status==='Tersedia'&&!usedBed(room,b.nomor));
-$(bedId).innerHTML=list.map(b=>`<option value="${esc(b.nomor)}">${esc(b.nomor)} — Tersedia</option>`).join('')||'<option value="">Tidak ada bed tersedia</option>';
-}
-$('ruangan').addEventListener('change',()=>updateBedOptions('ruangan','nomorBed'));
-$('ruangTujuan').addEventListener('change',()=>updateBedOptions('ruangTujuan','bedTujuan'));
-$('formInap').addEventListener('submit',e=>{
-e.preventDefault();
-const pasienId=Number($('pasienInap').value),room=$('ruangan').value,no=$('nomorBed').value;
-if(!pasienId)return alert('Pilih pasien.');
-if(data.inap.some(x=>x.pasienId===pasienId))return alert('Pasien masih rawat inap aktif.');
-const bed=bedBy(room,no);
-if(!bed||bed.status!=='Tersedia'||usedBed(room,no))return alert('Bed tidak tersedia.');
-data.inap.push({id:uid(),pasienId,tanggal:$('tanggalInap').value,diagnosa:$('diagnosa').value.trim(),dokter:$('dokterInap').value.trim(),perawat:$('perawatInap').value.trim(),ruangan:room,nomorBed:no});
-bed.status='Terisi';saveData();e.target.reset();$('tanggalInap').value=today();updateBedOptions('ruangan','nomorBed');
-});
-function renderInap(){
-$('tabelInap').innerHTML=data.inap.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(patientName(x.pasienId))}</td><td>${esc(x.tanggal)}</td><td>${esc(x.diagnosa)}</td><td>${esc(x.dokter)}</td><td>${esc(x.perawat)}</td><td>${esc(x.ruangan)}</td><td>${esc(x.nomorBed)}</td></tr>`).join('')||'<tr><td colspan="8" class="empty">Tidak ada pasien aktif.</td></tr>';
-$('pilihPindah').innerHTML=data.inap.map(x=>`<option value="${x.id}">${esc(patientName(x.pasienId))} — ${esc(x.ruangan)} / ${esc(x.nomorBed)}</option>`).join('')||'<option value="">Tidak ada pasien rawat inap</option>';
-updateBedOptions('ruangTujuan','bedTujuan');
-}
-$('formBed').addEventListener('submit',e=>{
-e.preventDefault();const room=$('bedRuangan').value,no=$('bedNomor').value.trim();
-if(data.bed.some(b=>b.ruangan===room&&b.nomor.toLowerCase()===no.toLowerCase()))return alert('Bed sudah terdaftar.');
-data.bed.push({id:uid(),ruangan:room,nomor:no,status:'Tersedia'});saveData();e.target.reset();
-});
-function setBedStatus(id){
-const b=data.bed.find(x=>x.id===id);if(!b)return;
-if(usedBed(b.ruangan,b.nomor))return alert('Bed sedang digunakan pasien.');
-const v=prompt('Masukkan status: Tersedia / Dibersihkan / Tidak Tersedia',b.status);
-if(['Tersedia','Dibersihkan','Tidak Tersedia'].includes(v)){b.status=v;saveData();}
-}
-function deleteBed(id){
-const b=data.bed.find(x=>x.id===id);if(!b)return;
-if(usedBed(b.ruangan,b.nomor))return alert('Bed sedang digunakan.');
-if(confirm('Hapus bed?')){data.bed=data.bed.filter(x=>x.id!==id);saveData();}
-}
-function renderBed(){
-$('bedGrid').innerHTML=ROOMS.map(room=>{
-const beds=data.bed.filter(b=>b.ruangan===room).sort((a,b)=>a.nomor.localeCompare(b.nomor,undefined,{numeric:true}));
-return `<div class="room-card"><h3>${room}</h3><p>Total bed: ${beds.length}</p>${beds.map(b=>`<div class="bed-item"><span>Bed ${esc(b.nomor)} ${badge(b.status)}</span><span class="actions"><button class="btn-secondary" onclick="setBedStatus(${b.id})">Ubah</button><button class="btn-danger" onclick="deleteBed(${b.id})">×</button></span></div>`).join('')}</div>`;
-}).join('');
-}
-$('formPindah').addEventListener('submit',e=>{
-e.preventDefault();
-const id=Number($('pilihPindah').value),x=data.inap.find(a=>a.id===id),room=$('ruangTujuan').value,no=$('bedTujuan').value;
-if(!x)return alert('Pilih pasien.');
-const target=bedBy(room,no);
-if(!target||target.status!=='Tersedia'||usedBed(room,no))return alert('Bed tujuan tidak tersedia.');
-if(x.ruangan===room&&x.nomorBed===no)return alert('Pasien sudah di bed tersebut.');
-const from=x.ruangan+' / Bed '+x.nomorBed,old=bedBy(x.ruangan,x.nomorBed);
-if(old)old.status='Dibersihkan';
-target.status='Terisi';x.ruangan=room;x.nomorBed=no;
-data.transfer.push({id:uid(),pasienId:x.pasienId,tanggal:today(),dari:from,ke:room+' / Bed '+no,alasan:$('alasanPindah').value.trim()});
-saveData();e.target.reset();alert('Transfer berhasil.');
-});
-function dischargePatient(id){
-const x=data.inap.find(a=>a.id===id);if(!x)return;
-const tanggal=prompt('Tanggal pulang YYYY-MM-DD',today());if(!tanggal)return;
-if(!/^\d{4}-\d{2}-\d{2}$/.test(tanggal))return alert('Format tanggal tidak sesuai.');
-const ringkasan=prompt('Ringkasan kondisi / instruksi pulang:','');if(ringkasan===null)return;
-data.discharge.push({id:uid(),pasienId:x.pasienId,tanggalMasuk:x.tanggal,tanggalPulang:tanggal,ruangan:x.ruangan,bed:x.nomorBed,ringkasan});
-const bed=bedBy(x.ruangan,x.nomorBed);if(bed)bed.status='Dibersihkan';
-data.inap=data.inap.filter(a=>a.id!==id);saveData();
-}
-function renderDischarge(){
-$('tabelDischargeAktif').innerHTML=data.inap.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(patientName(x.pasienId))}</td><td>${esc(x.ruangan)} / ${esc(x.nomorBed)}</td><td>${esc(x.tanggal)}</td><td><button class="btn-success" onclick="dischargePatient(${x.id})">Proses Pulang</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Tidak ada pasien aktif.</td></tr>';
-$('tabelDischarge').innerHTML=data.discharge.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(patientName(x.pasienId))}</td><td>${esc(x.tanggalMasuk)}</td><td>${esc(x.tanggalPulang)}</td><td>${esc(x.ruangan)}</td><td>${esc(x.ringkasan)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Belum ada data discharge.</td></tr>';
-}
-function renderTransfer(){
-$('tabelTransfer').innerHTML=data.transfer.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(patientName(x.pasienId))}</td><td>${esc(x.tanggal)}</td><td>${esc(x.dari)}</td><td>${esc(x.ke)}</td><td>${esc(x.alasan)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Belum ada transfer.</td></tr>';
-}
-function renderRiwayat(){
-const filter=$('filterRiwayat').value;let rows=[];
-data.jalan.forEach(x=>rows.push({id:x.pasienId,jenis:'Rawat Jalan',tanggal:x.tanggal,petugas:x.dokter,keterangan:'Poli '+x.poli+' — '+x.keluhan,status:x.status}));
-data.inap.forEach(x=>rows.push({id:x.pasienId,jenis:'Rawat Inap',tanggal:x.tanggal,petugas:x.dokter,keterangan:x.diagnosa+' — '+x.ruangan+' / '+x.nomorBed,status:'Aktif'}));
-data.transfer.forEach(x=>rows.push({id:x.pasienId,jenis:'Transfer',tanggal:x.tanggal,petugas:'-',keterangan:x.dari+' → '+x.ke+'; '+x.alasan,status:'Dipindahkan'}));
-data.discharge.forEach(x=>rows.push({id:x.pasienId,jenis:'Discharge',tanggal:x.tanggalPulang,petugas:'-',keterangan:x.ringkasan,status:'Dipulangkan'}));
-rows=rows.filter(x=>!filter||String(x.id)===filter).sort((a,b)=>b.tanggal.localeCompare(a.tanggal));
-$('tabelRiwayat').innerHTML=rows.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(patientName(x.id))}</td><td>${esc(x.jenis)}</td><td>${esc(x.tanggal)}</td><td>${esc(x.petugas)}</td><td>${esc(x.keterangan)}</td><td>${esc(x.status)}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Belum ada riwayat.</td></tr>';
-}
-function bar(label,value,max){
-const w=max?value/max*100:0;
-return `<div class="bar-row"><span>${esc(label)}</span><div class="bar-track"><div class="bar-fill" style="width:${w}%"></div></div><b>${value}</b></div>`;
-}
-function renderLaporan(){
-const v=[['Total pasien',data.pasien.length],['Rawat jalan',data.jalan.length],['Rawat inap aktif',data.inap.length],['Riwayat transfer',data.transfer.length],['Dipulangkan',data.discharge.length]];
-const max=Math.max(1,...v.map(x=>x[1]));
-$('lapTotal').textContent=data.pasien.length;
-$('lapJalan').textContent=data.jalan.length;
-$('lapInap').textContent=data.inap.length;
-$('lapTransfer').textContent=data.transfer.length;
-$('lapPulang').textContent=data.discharge.length;
-$('diagramLaporan').innerHTML=v.map(x=>bar(x[0],x[1],max)).join('');
-$('diagramBed').innerHTML=ROOMS.map(r=>{
-const beds=data.bed.filter(b=>b.ruangan===r),m=Math.max(1,beds.length);
-return bar(r+' tersedia',beds.filter(b=>b.status==='Tersedia').length,m)+bar(r+' terisi',beds.filter(b=>b.status==='Terisi').length,m);
-}).join('');
-}
-function renderDashboard(){
-$('totalPasien').textContent=data.pasien.length;
-$('totalJalan').textContent=data.jalan.length;
-$('totalInap').textContent=data.inap.length;
-$('totalTersedia').textContent=data.bed.filter(b=>b.status==='Tersedia').length;
-$('totalTerisi').textContent=data.bed.filter(b=>b.status==='Terisi').length;
-}
-function renderAll(){
-renderPasien();renderJalan();renderInap();renderBed();renderTransfer();renderDischarge();renderRiwayat();renderDashboard();renderLaporan();
-$('tanggalJalan').value=$('tanggalJalan').value||today();
-$('tanggalInap').value=$('tanggalInap').value||today();
-updateBedOptions('ruangan','nomorBed');
-updateBedOptions('ruangTujuan','bedTujuan');
-}
-initLogin();
+
 </script>
-</body>
-</html>
